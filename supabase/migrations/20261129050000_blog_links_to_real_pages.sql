@@ -15,9 +15,14 @@
 --   2. removes a bare /more/ path in the prose the same way;
 --   3. moves any /more/ href still left to its page (the map below), any
 --      other /more/ href to /readings;
+--   3b. gives a plain /readings link whose text names a More systems or Feng
+--      Shui feature that tab: 20261122000000 sent every dream, partner, Human
+--      Design, BaZi and Feng Shui link to plain /readings (the Tarot tab), but
+--      the anchor text still says which feature it meant;
 --   4. refuses to finish if any post still contains /more/.
--- supabase/functions/_shared/blogLinks.ts holds the same map and the same two
--- patterns for new posts; public/_redirects and netlify.toml 301 the old URLs.
+-- supabase/functions/_shared/blogLinks.ts holds the same map, the same two
+-- patterns and the same 3b words (READINGS_TAB_WORDS) for new posts;
+-- public/_redirects and netlify.toml 301 the old URLs.
 -- Rollback: restore content and updated_at from the backup table by id.
 -- ============================================================================
 
@@ -33,7 +38,9 @@ COMMENT ON TABLE public.blog_posts_more_links_backup IS
   'blog_posts.content before 20261129050000 blog_links_to_real_pages (WP-P3-09). Service role only; drop once the rewrite is confirmed.';
 
 INSERT INTO public.blog_posts_more_links_backup (id, content, updated_at)
-SELECT id, content, updated_at FROM public.blog_posts WHERE content LIKE '%/more/%'
+SELECT id, content, updated_at FROM public.blog_posts
+ WHERE content LIKE '%/more/%'
+    OR content ~* '<a href="/readings">[^<]*(?:dream|partner|compatib|human design|bazi|ba zi|four pillars|feng shui)[^<]*</a>'
 ON CONFLICT (id) DO NOTHING;
 
 DO $$
@@ -71,6 +78,17 @@ BEGIN
      SET content = regexp_replace(content, 'href="/more/[^"]*"', 'href="/readings"', 'g'),
          updated_at = now()
    WHERE content LIKE '%href="/more/%';
+
+  -- 3b: a plain /readings link whose text names a feature gets its tab
+  -- (systems first, as in blogLinks.ts READINGS_TAB_WORDS).
+  UPDATE public.blog_posts
+     SET content = regexp_replace(content, '<a href="/readings">([^<]*(?:dream|partner|compatib|human design|bazi|ba zi|four pillars)[^<]*)</a>', '<a href="/readings?tab=systems">\1</a>', 'gi'),
+         updated_at = now()
+   WHERE content ~* '<a href="/readings">[^<]*(?:dream|partner|compatib|human design|bazi|ba zi|four pillars)[^<]*</a>';
+  UPDATE public.blog_posts
+     SET content = regexp_replace(content, '<a href="/readings">([^<]*(?:feng shui)[^<]*)</a>', '<a href="/readings?tab=fengshui">\1</a>', 'gi'),
+         updated_at = now()
+   WHERE content ~* '<a href="/readings">[^<]*(?:feng shui)[^<]*</a>';
 
   -- 4: nothing may be left.
   SELECT count(*) INTO left_over FROM public.blog_posts WHERE content LIKE '%/more/%';

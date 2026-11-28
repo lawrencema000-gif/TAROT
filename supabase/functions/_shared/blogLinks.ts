@@ -6,7 +6,9 @@
  * (<a href="/more/quick">quick AI reading</a>), a link whose text is the bare
  * path (at <a href="/more/quick">/more/quick</a>), "[/more/x]" and
  * "at /more/x" in the prose. Each sentence around a bare path already names
- * the feature, so a bare path is removed; a descriptive link gets its page.
+ * the feature, so a bare path is removed; a descriptive link gets its page,
+ * and a plain /readings link whose text names a More systems or Feng Shui
+ * feature gets that tab.
  *
  * Pure (no imports): the generator (Deno) and the vitest goldens share it. The
  * migration 20261129050000_blog_links_to_real_pages.sql and the /more/* 301s in
@@ -52,9 +54,24 @@ const PATH_IN_PROSE = new RegExp(`(?:\\s+(?:at|via))?\\s+\\[?${BARE_PATH}\\]?(?=
 /** 3. A legacy href (with an optional query or hash). */
 const LEGACY_HREF = /href="(\/more\/[a-z-]+)([?#][^"]*)?"/g;
 
+/**
+ * 3b. Words in a link's text that name a More systems or Feng Shui feature.
+ * 20261122000000 sent every dream, partner, Human Design, BaZi and Feng Shui
+ * link to plain /readings (the Tarot tab); the anchor text still says which
+ * feature it meant, so a plain /readings link naming one gets its tab. The
+ * migration uses the same words (the golden test checks it). Systems first.
+ */
+export const READINGS_TAB_WORDS: ReadonlyArray<readonly [string, string]> = [
+  ["/readings?tab=systems", "dream|partner|compatib|human design|bazi|ba zi|four pillars"],
+  ["/readings?tab=fengshui", "feng shui"],
+];
+const TAB_BY_TEXT = READINGS_TAB_WORDS.map(([href, words]) =>
+  [href, new RegExp(`<a href="/readings">([^<]*(?:${words})[^<]*)</a>`, "gi")] as const
+);
+
 export interface LegacyLinkFix {
   html: string;
-  /** Links whose href moved from a legacy path to its page. */
+  /** Links whose href moved from a legacy path to its page, or from plain /readings to the tab its text names. */
   rewritten: number;
   /** Bare legacy paths taken out of the prose (as a link's text, "[/more/x]", "at /more/x"). */
   removed: number;
@@ -79,5 +96,11 @@ export function fixLegacyLinks(html: string): LegacyLinkFix {
     rewritten++;
     return `href="${LEGACY_FEATURE_PATHS[path] ?? LEGACY_FALLBACK_PATH}"`;
   });
+  for (const [href, pattern] of TAB_BY_TEXT) {
+    out = out.replace(pattern, (_whole, text: string) => {
+      rewritten++;
+      return `<a href="${href}">${text}</a>`;
+    });
+  }
   return { html: out, rewritten, removed };
 }

@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { BLOG_TAB_LINKS, LEGACY_FEATURE_PATHS, LEGACY_FALLBACK_PATH, fixLegacyLinks } from '../../../supabase/functions/_shared/blogLinks';
+import { BLOG_TAB_LINKS, LEGACY_FEATURE_PATHS, LEGACY_FALLBACK_PATH, READINGS_TAB_WORDS, fixLegacyLinks } from '../../../supabase/functions/_shared/blogLinks';
 import { APP_LINKS, fixInternalLinks } from '../../../supabase/functions/daily-seo-blog-generator/internal-links';
 
 const ROOT = join(__dirname, '..', '..', '..');
@@ -103,6 +103,12 @@ const GOLDENS: Array<[string, string, { rewritten: number; removed: number }]> =
   ['synthesize themes over time at /more/dream.', 'synthesize themes over time.', { rewritten: 0, removed: 1 }],
   ['on Arcana at /more/dream—and let', 'on Arcana—and let', { rewritten: 0, removed: 1 }],
   ['Arcana’s Feng Shui tool at /more/feng-shui</p>', 'Arcana’s Feng Shui tool</p>', { rewritten: 0, removed: 1 }],
+  // 3b: links 20261122000000 sent to plain /readings; the text names the feature.
+  ['try <a href="/readings">partner compatibility</a> next', 'try <a href="/readings?tab=systems">partner compatibility</a> next', { rewritten: 1, removed: 0 }],
+  ['<a href="/readings">Feng Shui tool</a>', '<a href="/readings?tab=fengshui">Feng Shui tool</a>', { rewritten: 1, removed: 0 }],
+  ['<a href="/readings">Dream Interpreter</a> and <a href="/readings">BaZi chart</a>', '<a href="/readings?tab=systems">Dream Interpreter</a> and <a href="/readings?tab=systems">BaZi chart</a>', { rewritten: 2, removed: 0 }],
+  ['<a href="/readings">Human Design</a>, <a href="/readings">Four Pillars</a>', '<a href="/readings?tab=systems">Human Design</a>, <a href="/readings?tab=systems">Four Pillars</a>', { rewritten: 2, removed: 0 }],
+  ['<a href="/more/feng-shui">feng shui</a> and <a href="/more/xyz">dream journal</a>', '<a href="/readings?tab=fengshui">feng shui</a> and <a href="/readings?tab=systems">dream journal</a>', { rewritten: 3, removed: 0 }],
 ];
 const UNTOUCHED = [
   '<a href="/tarot-meanings/the-fool">The Fool</a>',
@@ -112,6 +118,9 @@ const UNTOUCHED = [
   '<a href="https://tarotlife.app">Arcana</a>',
   '<a href="https://example.com/more/dream">external</a>',
   'read more/dream journals',
+  '<a href="/readings">tarot readings</a>',
+  '<a href="/readings?tab=systems">dream interpreter</a>',
+  '<a href="/ai/quick">quick dream reading</a>',
 ];
 
 describe('fixLegacyLinks', () => {
@@ -158,13 +167,33 @@ describe('the migration', () => {
     );
     return ms.map((p) => new RegExp(p, 'g'));
   };
-  it('removes bare paths with the same two patterns as fixLegacyLinks', () => {
+  /** Step 3b: [pattern, target href], in the migration's order. */
+  const tabPasses = () =>
+    [...MIGRATION.matchAll(/regexp_replace\(content, '(<a href="\/readings">[^']*)', '<a href="([^"]+)">\\1<\/a>', 'gi'\)/g)].map(
+      (m) => [new RegExp(m[1], 'gi'), m[2]] as const,
+    );
+  it('3b uses the same words, targets and order as READINGS_TAB_WORDS, and backs up every post it touches', () => {
+    const words = [...MIGRATION.matchAll(/regexp_replace\(content, '<a href="\/readings">\(\[\^<\]\*\(\?:([^)]+)\)\[\^<\]\*\)<\/a>', '<a href="([^"]+)">/g)].map(
+      (m) => [m[2], m[1]],
+    );
+    expect(words).toEqual(READINGS_TAB_WORDS.map(([h, w]) => [h, w]));
+    const all = READINGS_TAB_WORDS.map(([, w]) => w).join('|');
+    expect(MIGRATION).toContain(`OR content ~* '<a href="/readings">[^<]*(?:${all})[^<]*</a>'`);
+    // 3b runs inside the DO block, before the guard.
+    expect(MIGRATION.indexOf('tab=fengshui">\\1')).toBeGreaterThan(MIGRATION.indexOf('DO $$'));
+    expect(MIGRATION.indexOf('tab=fengshui">\\1')).toBeLessThan(MIGRATION.indexOf('IF left_over > 0'));
+  });
+  it('removes bare paths with the same two patterns as fixLegacyLinks, then tabs plain /readings links the same way', () => {
     const [linkText, prose] = sqlPatterns();
     expect(linkText && prose).toBeTruthy();
+    const passes = tabPasses();
+    expect(passes.map(([, href]) => href)).toEqual(['/readings?tab=systems', '/readings?tab=fengshui']);
     const sqlChain = (html: string) => {
       let out = html.replace(linkText, '').replace(prose, '');
       for (const [from, to] of Object.entries(LEGACY_FEATURE_PATHS)) out = out.split(`href="${from}"`).join(`href="${to}"`);
-      return out.replace(/href="\/more\/[^"]*"/g, `href="${LEGACY_FALLBACK_PATH}"`);
+      out = out.replace(/href="\/more\/[^"]*"/g, `href="${LEGACY_FALLBACK_PATH}"`);
+      for (const [pattern, href] of passes) out = out.replace(pattern, `<a href="${href}">$1</a>`);
+      return out;
     };
     for (const [input, expected] of GOLDENS) expect(sqlChain(input), input).toBe(expected);
     for (const html of UNTOUCHED) expect(sqlChain(html)).toBe(html);

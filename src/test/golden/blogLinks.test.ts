@@ -1,0 +1,203 @@
+// @vitest-environment node
+/**
+ * Blog links lead to real pages (public-seo-02, WP-P3-09).
+ *
+ * The daily blog's prompt once named seven /more/* paths that were never
+ * routes; readers landed on "Page not found". The generator now lists only
+ * real pages (internal-links.ts APP_LINKS), every article passes
+ * fixLegacyLinks then fixInternalLinks, the stored posts are cleaned by the
+ * migration, and the old URLs answer 301 to their pages.
+ */
+import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { LEGACY_FEATURE_PATHS, LEGACY_FALLBACK_PATH, fixLegacyLinks } from '../../../supabase/functions/_shared/blogLinks';
+import { APP_LINKS, fixInternalLinks } from '../../../supabase/functions/daily-seo-blog-generator/internal-links';
+
+const ROOT = join(__dirname, '..', '..', '..');
+const read = (...p: string[]) => readFileSync(join(ROOT, ...p), 'utf8');
+const APP = read('src', 'App.tsx');
+const READINGS = read('src', 'pages', 'ReadingsPage.tsx');
+const GENERATOR = read('supabase', 'functions', 'daily-seo-blog-generator', 'index.ts');
+const MIGRATION_NAME = readdirSync(join(ROOT, 'supabase', 'migrations')).find((f) => f.endsWith('_blog_links_to_real_pages.sql'));
+const MIGRATION = MIGRATION_NAME ? read('supabase', 'migrations', MIGRATION_NAME) : '';
+
+const LINKABLE = (() => {
+  const m = READINGS.match(/const LINKABLE[^=]*=\s*new Set<[^>]*>\(\[([\s\S]*?)\]\)/);
+  return new Set([...(m?.[1] ?? '').matchAll(/'([^']+)'/g)].map((x) => x[1]));
+})();
+const routeExists = (pathname: string) => APP.includes(`path: '${pathname}'`) || APP.includes(`path="${pathname}"`);
+
+describe('the pages a post may link to are real', () => {
+  it('every APP_LINKS path is a route; every ?tab= is linkable from outside', () => {
+    expect(LINKABLE.size).toBeGreaterThan(5);
+    for (const [path] of APP_LINKS) {
+      const [pathname, query] = path.split('?');
+      expect(routeExists(pathname), path).toBe(true);
+      if (query) {
+        const tab = new URLSearchParams(query).get('tab');
+        expect(tab && LINKABLE.has(tab), path).toBe(true);
+      }
+    }
+  });
+
+  it('the More systems and Feng Shui tabs are in the prompt; no premium system is linkable', () => {
+    const paths = APP_LINKS.map(([p]) => p);
+    expect(paths).toContain('/readings?tab=systems');
+    expect(paths).toContain('/readings?tab=fengshui');
+    for (const premium of ['bazi', 'human-design', 'partner']) expect(LINKABLE.has(premium), premium).toBe(false);
+  });
+
+  it('every legacy target is a page the prompt offers; the keys are the seven old paths', () => {
+    expect(Object.keys(LEGACY_FEATURE_PATHS).sort()).toEqual(
+      ['/more/bazi', '/more/dream', '/more/feng-shui', '/more/human-design', '/more/partner', '/more/quick', '/more/soulmate'],
+    );
+    const offered = new Set(APP_LINKS.map(([p]) => p));
+    for (const target of [...Object.values(LEGACY_FEATURE_PATHS), LEGACY_FALLBACK_PATH]) expect(offered.has(target), target).toBe(true);
+  });
+});
+
+describe('the generator', () => {
+  const code = GENERATOR.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  it('names no /more/ path outside its comments and asks for plain text, not JSON', () => {
+    expect(code).not.toContain('/more/');
+    expect(GENERATOR).not.toContain('JSON object only');
+  });
+  it('lists APP_LINKS in the prompt and passes every article through both link fixes, legacy first', () => {
+    expect(code).toMatch(/INTERNAL LINKS:[^\n]*\n\$\{APP_LINKS\.map/);
+    expect(code).toContain('Never write a path as the link text or in the prose');
+    const legacy = code.indexOf('fixLegacyLinks(await marked.parse(');
+    const internal = code.indexOf('fixInternalLinks(legacy.html)');
+    expect(legacy).toBeGreaterThan(0);
+    expect(internal).toBeGreaterThan(legacy);
+    expect(code).toContain('`<article class="blog-post">\\n${linked.html}\\n</article>`');
+    expect(code).toContain('"daily_seo.links_fixed"');
+  });
+});
+
+/** [input, expected, counts] — sentences from the published posts. */
+const GOLDENS: Array<[string, string, { rewritten: number; removed: number }]> = [
+  ['<p>Try a <a href="/more/quick">quick AI reading</a> today.</p>', '<p>Try a <a href="/ai/quick">quick AI reading</a> today.</p>', { rewritten: 1, removed: 0 }],
+  ['<p>Ask the <a href="/more/dream">AI Dream Interpreter</a>.</p>', '<p>Ask the <a href="/readings?tab=systems">AI Dream Interpreter</a>.</p>', { rewritten: 1, removed: 0 }],
+  ['<a href="/more/feng-shui">Feng Shui tool</a>', '<a href="/readings?tab=fengshui">Feng Shui tool</a>', { rewritten: 1, removed: 0 }],
+  ['<a href="/more/soulmate">soulmate score</a>', '<a href="/soulmate-score">soulmate score</a>', { rewritten: 1, removed: 0 }],
+  ['<a href="/more/unknown">x</a>', '<a href="/readings">x</a>', { rewritten: 1, removed: 0 }],
+  [
+    'Human Design tools at <a href="/more/human-design">/more/human-design</a> and your daily transits in <a href="/horoscope">horoscope</a>.',
+    'Human Design tools and your daily transits in <a href="/horoscope">horoscope</a>.',
+    { rewritten: 0, removed: 1 },
+  ],
+  // The same sentence after 20261122000000 moved the href but kept the text.
+  [
+    'Human Design tools at <a href="/readings">/more/human-design</a> and your daily transits in <a href="/horoscope">horoscope</a>.',
+    'Human Design tools and your daily transits in <a href="/horoscope">horoscope</a>.',
+    { rewritten: 0, removed: 1 },
+  ],
+  ['<strong>quick AI reading</strong> via <a href="/more/quick">/more/quick</a> to reset', '<strong>quick AI reading</strong> to reset', { rewritten: 0, removed: 1 }],
+  ['<strong>quick AI reading</strong> via <a href="/ai/quick">/more/quick</a> to reset', '<strong>quick AI reading</strong> to reset', { rewritten: 0, removed: 1 }],
+  ['to test next steps <a href="/more/quick">/more/quick</a> or run', 'to test next steps or run', { rewritten: 0, removed: 1 }],
+  ['or use the [/more/quick] quick AI reading to reflect.', 'or use the quick AI reading to reflect.', { rewritten: 0, removed: 1 }],
+  ['decode and evolve the pattern [/more/dream].', 'decode and evolve the pattern.', { rewritten: 0, removed: 1 }],
+  ['synthesize themes over time at /more/dream.', 'synthesize themes over time.', { rewritten: 0, removed: 1 }],
+  ['on Arcana at /more/dream—and let', 'on Arcana—and let', { rewritten: 0, removed: 1 }],
+  ['Arcana’s Feng Shui tool at /more/feng-shui</p>', 'Arcana’s Feng Shui tool</p>', { rewritten: 0, removed: 1 }],
+];
+const UNTOUCHED = [
+  '<a href="/tarot-meanings/the-fool">The Fool</a>',
+  '<a href="/readings?tab=systems">More systems</a>',
+  '<a href="/">home</a>',
+  '<a href="/horoscope">/horoscope</a>',
+  '<a href="https://tarotlife.app">Arcana</a>',
+  '<a href="https://example.com/more/dream">external</a>',
+  'read more/dream journals',
+];
+
+describe('fixLegacyLinks', () => {
+  it.each(GOLDENS)('%s', (input, expected, counts) => {
+    const out = fixLegacyLinks(input);
+    expect(out.html).toBe(expected);
+    expect({ rewritten: out.rewritten, removed: out.removed }).toEqual(counts);
+    const again = fixLegacyLinks(out.html);
+    expect(again).toEqual({ html: out.html, rewritten: 0, removed: 0 });
+  });
+  it.each(UNTOUCHED)('leaves %s alone', (html) => {
+    expect(fixLegacyLinks(html)).toEqual({ html, rewritten: 0, removed: 0 });
+  });
+  it('the output then passes the generator guard untouched (every target is a page)', () => {
+    for (const [input] of GOLDENS) {
+      const legacy = fixLegacyLinks(input).html;
+      expect(fixInternalLinks(legacy).rewritten, input).toEqual([]);
+    }
+  });
+});
+
+describe('the migration', () => {
+  it('exists and sorts after every other migration', () => {
+    expect(MIGRATION_NAME).toBeTruthy();
+    const all = readdirSync(join(ROOT, 'supabase', 'migrations')).filter((f) => f.endsWith('.sql')).sort();
+    expect(all[all.length - 1]).toBe(MIGRATION_NAME);
+  });
+  it('maps exactly LEGACY_FEATURE_PATHS', () => {
+    const pairs = Object.fromEntries([...MIGRATION.matchAll(/\(\d+, '(\/more\/[a-z-]+)',\s*'([^']+)'\)/g)].map((m) => [m[1], m[2]]));
+    expect(pairs).toEqual(LEGACY_FEATURE_PATHS);
+    expect(MIGRATION).toContain(`'href="/more/[^"]*"', 'href="${LEGACY_FALLBACK_PATH}"'`);
+  });
+  it('keeps a backup closed to clients and raises when /more/ is left', () => {
+    expect(MIGRATION).toContain('ALTER TABLE public.blog_posts_more_links_backup ENABLE ROW LEVEL SECURITY;');
+    expect(MIGRATION).toContain('REVOKE ALL ON public.blog_posts_more_links_backup FROM PUBLIC, anon, authenticated;');
+    expect(MIGRATION).toMatch(/INSERT INTO public\.blog_posts_more_links_backup[\s\S]*UPDATE public\.blog_posts/);
+    expect(MIGRATION).toMatch(/WHERE content LIKE '%\/more\/%';\s*IF left_over > 0 THEN\s*RAISE EXCEPTION/);
+  });
+
+  /** The migration's two patterns, run as JS regexes (PostgreSQL ARE reads these the same way). */
+  const sqlPatterns = () => {
+    const ms = [...MIGRATION.matchAll(/'(\(\\s\+\(at\|via\)\)\?[^\n]*?)', '', 'g'\)/g)].map((m) =>
+      m[1].replace(`' || chr(8212) || chr(8211) || '`, '—–'),
+    );
+    return ms.map((p) => new RegExp(p, 'g'));
+  };
+  it('removes bare paths with the same two patterns as fixLegacyLinks', () => {
+    const [linkText, prose] = sqlPatterns();
+    expect(linkText && prose).toBeTruthy();
+    const sqlChain = (html: string) => {
+      let out = html.replace(linkText, '').replace(prose, '');
+      for (const [from, to] of Object.entries(LEGACY_FEATURE_PATHS)) out = out.split(`href="${from}"`).join(`href="${to}"`);
+      return out.replace(/href="\/more\/[^"]*"/g, `href="${LEGACY_FALLBACK_PATH}"`);
+    };
+    for (const [input, expected] of GOLDENS) expect(sqlChain(input), input).toBe(expected);
+    for (const html of UNTOUCHED) expect(sqlChain(html)).toBe(html);
+  });
+});
+
+describe('the old URLs answer 301 to their pages, above the SPA fallback', () => {
+  const expected = { ...LEGACY_FEATURE_PATHS, '/more/*': LEGACY_FALLBACK_PATH };
+
+  it('public/_redirects', () => {
+    const lines = read('public', '_redirects').split(/\r?\n/).map((l) => l.trim().split(/\s+/));
+    const fallback = lines.findIndex((l) => l[0] === '/*');
+    expect(fallback).toBeGreaterThan(0);
+    for (const [from, to] of Object.entries(expected)) {
+      const i = lines.findIndex((l) => l[0] === from);
+      expect(i, from).toBeGreaterThan(-1);
+      expect(i, from).toBeLessThan(fallback);
+      expect(lines[i].slice(1), from).toEqual([to, '301!']);
+    }
+  });
+
+  it('netlify.toml', () => {
+    const blocks = read('netlify.toml').split('[[redirects]]').slice(1).map((b) => ({
+      from: b.match(/from = "([^"]+)"/)?.[1],
+      to: b.match(/to = "([^"]+)"/)?.[1],
+      status: b.match(/status = (\d+)/)?.[1],
+      force: /force = true/.test(b),
+    }));
+    const fallback = blocks.findIndex((b) => b.from === '/*');
+    expect(fallback).toBeGreaterThan(0);
+    for (const [from, to] of Object.entries(expected)) {
+      const i = blocks.findIndex((b) => b.from === from);
+      expect(i, from).toBeGreaterThan(-1);
+      expect(i, from).toBeLessThan(fallback);
+      expect(blocks[i], from).toEqual({ from, to, status: '301', force: true });
+    }
+  });
+});

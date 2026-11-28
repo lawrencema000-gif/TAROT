@@ -4,6 +4,7 @@ import { GEMINI_MODELS, isReasoningModel, openAIModels, reasoningEffortFor } fro
 import { callClaude, claudeKeyConfigured } from "../_shared/anthropic.ts";
 import { draftTopic } from "./topic-draft.ts";
 import { APP_LINKS, fixInternalLinks } from "./internal-links.ts";
+import { fixLegacyLinks } from "../_shared/blogLinks.ts";
 import { marked } from "npm:marked@14.1.3";
 
 /**
@@ -74,6 +75,8 @@ interface GeneratedArticle extends Omit<GeneratedArticleRaw, "content_markdown">
   contentHtml: string;
   /** provider/model that wrote the article, e.g. "anthropic/claude-opus-5-5" */
   servedBy: string;
+  /** What the link pass changed: legacy /more/* hrefs moved, bare /more/* paths removed, unknown links repointed. */
+  linkFix: { rewritten: number; removed: number; repointed: number };
 }
 
 // ────────────────────────────────────────────────────────────────────
@@ -99,7 +102,7 @@ STRUCTURE every article exactly as follows:
 
 LENGTH: 1000–1500 words total.
 
-INTERNAL LINKS: include 1–3 inline links to relevant Arcana features. Use ONLY these URLs, exactly as written:
+INTERNAL LINKS: include 1–3 inline markdown links to relevant Arcana features, with descriptive anchor text such as [a quick AI reading](/ai/quick). Never write a path as the link text or in the prose. Use ONLY these URLs, exactly as written:
 ${APP_LINKS.map(([path, what]) => `- ${path} (${what})`).join("\n")}
 
 FORMAT YOUR RESPONSE EXACTLY AS THIS PLAIN-TEXT STRUCTURE.
@@ -364,8 +367,11 @@ All four header lines (TITLE / SLUG / EXCERPT / TAGS) MUST appear before ---CONT
   }
 
   // Convert markdown body to HTML, then wrap in the blog-post article shell.
-  // Any internal link to a page the app does not have becomes /readings.
-  const linked = fixInternalLinks(await marked.parse(parsed.content_markdown, { gfm: true, breaks: false }));
+  // A legacy /more/* link gets its page and a bare /more/* path in the prose
+  // goes (_shared/blogLinks.ts); any other internal link to a page the app
+  // does not have becomes /readings.
+  const legacy = fixLegacyLinks(await marked.parse(parsed.content_markdown, { gfm: true, breaks: false }));
+  const linked = fixInternalLinks(legacy.html);
   if (linked.rewritten.length) console.warn(`[article-gen] rewrote unknown internal links: ${linked.rewritten.join(", ")}`);
   const wrappedHtml = `<article class="blog-post">\n${linked.html}\n</article>`;
 
@@ -377,6 +383,7 @@ All four header lines (TITLE / SLUG / EXCERPT / TAGS) MUST appear before ---CONT
     faqs: parsed.faqs.slice(0, 6),
     tags: parsed.tags.slice(0, 5),
     servedBy,
+    linkFix: { rewritten: legacy.rewritten, removed: legacy.removed, repointed: linked.rewritten.length },
   };
 }
 
@@ -573,6 +580,7 @@ Deno.serve(handler<RunBody>({
       contentLen: article.contentHtml?.length ?? 0,
       servedBy: article.servedBy,
     });
+    ctx.log.info("daily_seo.links_fixed", { slug: article.slug, ...article.linkFix });
 
     if (body?.dryRun) {
       // Nothing is written: no cover, no post, the topic stays in the queue.

@@ -1,0 +1,73 @@
+/**
+ * Legacy blog links (public-seo-02, WP-P3-09).
+ *
+ * Until 2026-11 the daily blog's prompt named seven "/more/..." paths that were
+ * never pages. Posts carry them in four forms: a descriptive link
+ * (<a href="/more/quick">quick AI reading</a>), a link whose text is the bare
+ * path (at <a href="/more/quick">/more/quick</a>), "[/more/x]" and
+ * "at /more/x" in the prose. Each sentence around a bare path already names
+ * the feature, so a bare path is removed; a descriptive link gets its page.
+ *
+ * Pure (no imports): the generator (Deno) and the vitest goldens share it. The
+ * migration 20261129050000_blog_links_to_real_pages.sql and the /more/* 301s in
+ * public/_redirects and netlify.toml hold the same map. Unknown same-site links
+ * are left to daily-seo-blog-generator/internal-links.ts (they become /readings).
+ */
+
+/** The paths the generator's prompt named until 2026-11 (none is a route), and where each now goes. */
+export const LEGACY_FEATURE_PATHS: Readonly<Record<string, string>> = {
+  "/more/quick": "/ai/quick",
+  "/more/soulmate": "/soulmate-score",
+  "/more/feng-shui": "/readings?tab=fengshui",
+  "/more/dream": "/readings?tab=systems",
+  "/more/partner": "/readings?tab=systems",
+  "/more/human-design": "/readings?tab=systems",
+  "/more/bazi": "/readings?tab=systems",
+};
+
+/** Where any other /more/* path goes (the redirects only). */
+export const LEGACY_FALLBACK_PATH = "/readings";
+
+/** A legacy path as a reader could see it printed in a post. */
+const BARE_PATH = "/more/[a-z-]+";
+
+/**
+ * 1. A link whose text is a bare legacy path, whatever its href (the
+ *    2026-11-22 repair moved the hrefs but kept the text), with the " at" /
+ *    " via" before it.
+ */
+const PATH_AS_LINK_TEXT = new RegExp(`(?:\\s+(?:at|via))?\\s*<a href="[^"]*">\\s*${BARE_PATH}\\s*</a>`, "g");
+/** 2. A bare legacy path in the prose: " [/more/x]", " at /more/x", " via /more/x", " /more/x". */
+const PATH_IN_PROSE = new RegExp(`(?:\\s+(?:at|via))?\\s+\\[?${BARE_PATH}\\]?(?=[\\s.,;:!?)\\u2014\\u2013<]|$)`, "g");
+/** 3. A legacy href (with an optional query or hash). */
+const LEGACY_HREF = /href="(\/more\/[a-z-]+)([?#][^"]*)?"/g;
+
+export interface LegacyLinkFix {
+  html: string;
+  /** Links whose href moved from a legacy path to its page. */
+  rewritten: number;
+  /** Bare legacy paths taken out of the prose (as a link's text, "[/more/x]", "at /more/x"). */
+  removed: number;
+}
+
+/**
+ * A generated or stored article with its legacy /more/* links fixed. External
+ * links and every other link are untouched. Running it twice changes nothing more.
+ */
+export function fixLegacyLinks(html: string): LegacyLinkFix {
+  let rewritten = 0;
+  let removed = 0;
+  let out = html.replace(PATH_AS_LINK_TEXT, () => {
+    removed++;
+    return "";
+  });
+  out = out.replace(PATH_IN_PROSE, () => {
+    removed++;
+    return "";
+  });
+  out = out.replace(LEGACY_HREF, (_whole, path: string) => {
+    rewritten++;
+    return `href="${LEGACY_FEATURE_PATHS[path] ?? LEGACY_FALLBACK_PATH}"`;
+  });
+  return { html: out, rewritten, removed };
+}

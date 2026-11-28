@@ -4,14 +4,14 @@
  *
  * The daily blog's prompt once named seven /more/* paths that were never
  * routes; readers landed on "Page not found". The generator now lists only
- * real pages (internal-links.ts APP_LINKS), every article passes
+ * real pages (internal-links.ts APP_LINKS + blogLinks.ts BLOG_TAB_LINKS), every article passes
  * fixLegacyLinks then fixInternalLinks, the stored posts are cleaned by the
  * migration, and the old URLs answer 301 to their pages.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { LEGACY_FEATURE_PATHS, LEGACY_FALLBACK_PATH, fixLegacyLinks } from '../../../supabase/functions/_shared/blogLinks';
+import { BLOG_TAB_LINKS, LEGACY_FEATURE_PATHS, LEGACY_FALLBACK_PATH, fixLegacyLinks } from '../../../supabase/functions/_shared/blogLinks';
 import { APP_LINKS, fixInternalLinks } from '../../../supabase/functions/daily-seo-blog-generator/internal-links';
 
 const ROOT = join(__dirname, '..', '..', '..');
@@ -22,6 +22,8 @@ const GENERATOR = read('supabase', 'functions', 'daily-seo-blog-generator', 'ind
 const MIGRATION_NAME = readdirSync(join(ROOT, 'supabase', 'migrations')).find((f) => f.endsWith('_blog_links_to_real_pages.sql'));
 const MIGRATION = MIGRATION_NAME ? read('supabase', 'migrations', MIGRATION_NAME) : '';
 
+const PROMPT_LINKS = [...APP_LINKS, ...BLOG_TAB_LINKS];
+
 const LINKABLE = (() => {
   const m = READINGS.match(/const LINKABLE[^=]*=\s*new Set<[^>]*>\(\[([\s\S]*?)\]\)/);
   return new Set([...(m?.[1] ?? '').matchAll(/'([^']+)'/g)].map((x) => x[1]));
@@ -29,9 +31,9 @@ const LINKABLE = (() => {
 const routeExists = (pathname: string) => APP.includes(`path: '${pathname}'`) || APP.includes(`path="${pathname}"`);
 
 describe('the pages a post may link to are real', () => {
-  it('every APP_LINKS path is a route; every ?tab= is linkable from outside', () => {
+  it('every prompt link is a route; every ?tab= is linkable from outside', () => {
     expect(LINKABLE.size).toBeGreaterThan(5);
-    for (const [path] of APP_LINKS) {
+    for (const [path] of PROMPT_LINKS) {
       const [pathname, query] = path.split('?');
       expect(routeExists(pathname), path).toBe(true);
       if (query) {
@@ -42,7 +44,7 @@ describe('the pages a post may link to are real', () => {
   });
 
   it('the More systems and Feng Shui tabs are in the prompt; no premium system is linkable', () => {
-    const paths = APP_LINKS.map(([p]) => p);
+    const paths = PROMPT_LINKS.map(([p]) => p);
     expect(paths).toContain('/readings?tab=systems');
     expect(paths).toContain('/readings?tab=fengshui');
     for (const premium of ['bazi', 'human-design', 'partner']) expect(LINKABLE.has(premium), premium).toBe(false);
@@ -52,7 +54,7 @@ describe('the pages a post may link to are real', () => {
     expect(Object.keys(LEGACY_FEATURE_PATHS).sort()).toEqual(
       ['/more/bazi', '/more/dream', '/more/feng-shui', '/more/human-design', '/more/partner', '/more/quick', '/more/soulmate'],
     );
-    const offered = new Set(APP_LINKS.map(([p]) => p));
+    const offered = new Set(PROMPT_LINKS.map(([p]) => p));
     for (const target of [...Object.values(LEGACY_FEATURE_PATHS), LEGACY_FALLBACK_PATH]) expect(offered.has(target), target).toBe(true);
   });
 });
@@ -63,8 +65,8 @@ describe('the generator', () => {
     expect(code).not.toContain('/more/');
     expect(GENERATOR).not.toContain('JSON object only');
   });
-  it('lists APP_LINKS in the prompt and passes every article through both link fixes, legacy first', () => {
-    expect(code).toMatch(/INTERNAL LINKS:[^\n]*\n\$\{APP_LINKS\.map/);
+  it('lists APP_LINKS and BLOG_TAB_LINKS in the prompt and passes every article through both link fixes, legacy first', () => {
+    expect(code).toMatch(/INTERNAL LINKS:[^\n]*\n\$\{\[\.\.\.APP_LINKS, \.\.\.BLOG_TAB_LINKS\]\.map/);
     expect(code).toContain('Never write a path as the link text or in the prose');
     const legacy = code.indexOf('fixLegacyLinks(await marked.parse(');
     const internal = code.indexOf('fixInternalLinks(legacy.html)');

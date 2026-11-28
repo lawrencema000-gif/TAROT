@@ -9,9 +9,7 @@
 
 /** The pages an article may link to, with what each offers (shown to the model). */
 export const APP_LINKS: ReadonlyArray<readonly [path: string, what: string]> = [
-  ["/readings", "tarot readings"],
-  ["/readings?tab=systems", "the More systems tab: the dream interpreter, BaZi, Human Design, partner compatibility, I Ching and runes"],
-  ["/readings?tab=fengshui", "the Feng Shui tools"],
+  ["/readings", "tarot readings; its Systems tab also holds the dream interpreter, BaZi, Human Design, Feng Shui and partner compatibility"],
   ["/cartomancy", "playing-card (cartomancy) readings"],
   ["/horoscope", "daily horoscope and natal chart"],
   ["/ai/quick", "quick AI reading"],

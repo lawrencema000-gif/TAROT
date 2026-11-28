@@ -28,6 +28,16 @@ export const LEGACY_FEATURE_PATHS: Readonly<Record<string, string>> = {
 /** Where any other /more/* path goes (the redirects only). */
 export const LEGACY_FALLBACK_PATH = "/readings";
 
+/**
+ * The Readings tabs a post may link to, listed in the generator's prompt next
+ * to internal-links.ts APP_LINKS (fixInternalLinks drops the query before its
+ * check, so these pass). Only tabs in ReadingsPage LINKABLE; no premium system.
+ */
+export const BLOG_TAB_LINKS: ReadonlyArray<readonly [string, string]> = [
+  ["/readings?tab=systems", "the More systems tab: the dream interpreter, BaZi, Human Design, partner compatibility, I Ching and runes"],
+  ["/readings?tab=fengshui", "the Feng Shui tools"],
+];
+
 /** A legacy path as a reader could see it printed in a post. */
 const BARE_PATH = "/more/[a-z-]+";
 

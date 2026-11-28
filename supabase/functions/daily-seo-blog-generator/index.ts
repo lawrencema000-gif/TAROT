@@ -4,7 +4,7 @@ import { GEMINI_MODELS, isReasoningModel, openAIModels, reasoningEffortFor } fro
 import { callClaude, claudeKeyConfigured } from "../_shared/anthropic.ts";
 import { draftTopic } from "./topic-draft.ts";
 import { APP_LINKS, fixInternalLinks } from "./internal-links.ts";
-import { fixLegacyLinks } from "../_shared/blogLinks.ts";
+import { BLOG_TAB_LINKS, fixLegacyLinks } from "../_shared/blogLinks.ts";
 import { marked } from "npm:marked@14.1.3";
 
 /**
@@ -103,7 +103,7 @@ STRUCTURE every article exactly as follows:
 LENGTH: 1000–1500 words total.
 
 INTERNAL LINKS: include 1–3 inline markdown links to relevant Arcana features, with descriptive anchor text such as [a quick AI reading](/ai/quick). Never write a path as the link text or in the prose. Use ONLY these URLs, exactly as written:
-${APP_LINKS.map(([path, what]) => `- ${path} (${what})`).join("\n")}
+${[...APP_LINKS, ...BLOG_TAB_LINKS].map(([path, what]) => `- ${path} (${what})`).join("\n")}
 
 FORMAT YOUR RESPONSE EXACTLY AS THIS PLAIN-TEXT STRUCTURE.
 Do NOT wrap it in JSON, markdown code blocks, or any other container.

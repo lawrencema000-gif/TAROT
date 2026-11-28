@@ -7087,7 +7087,7 @@
     "birthDate": "出生日期",
     "birthTime": "出生时间（可选）",
     "birthPlace": "出生地（用于确定时区）",
-    "zoneUsed": "出生时间按{{zone}}读取。",
+    "zoneUsed": "出生时间按{{zone}}解读。",
     "lateZiNote": "23:00至23:59出生属于开启次日的子时，因此时柱为{{hour}}；日柱仍按出生当天的日期。",
     "calculate": "起四柱",
     "calcFailed": "无法排出你的四柱，请检查出生信息后重试。",
@@ -10232,7 +10232,7 @@
     "compositeIn": "组合盘{{planet}}落{{sign}}",
     "compositeAspect": "组合盘{{p1}}与{{p2}}成{{type}}",
     "compositeMethod": "这里的每颗行星都位于你与对方行星的正中点。",
-    "compositeNoMoon": "缺少双方的出生时间，组合盘的月亮未列出。",
+    "compositeNoMoon": "双方的出生时间不全，组合盘的月亮未列出。",
     "share": "分享这份配对",
     "stillComputing": "仍在计算相位…",
     "tryAgain": "重试",
@@ -11490,11 +11490,11 @@
     "setUpChart": "建立我的星盘"
   },
   "synastry": {
-    "zoneFromPlace": "对方的出生时间按{{zone}}读取。",
-    "noPlaceNote": "如果没有出生地，对方的出生时间将按你的时区（{{zone}}）读取。",
+    "zoneFromPlace": "对方的出生时间按{{zone}}解读。",
+    "noPlaceNote": "如果没有出生地，对方的出生时间将按你的时区（{{zone}}）解读。",
     "placeZoneFailed": "无法确定此地点的时区。请重新选择，或清除后使用你的时区。",
     "clearPlace": "清除出生地",
-    "zoneAssumedHint": "对方的出生时间是按你的时区（{{zone}}）读取的。添加出生地后，将按其出生地的时间读取。"
+    "zoneAssumedHint": "对方的出生时间是按你的时区（{{zone}}）解读的。添加出生地后，将按其出生地的时间解读。"
   },
   "askOracle": {
     "cardLabel": "抽到的牌",
@@ -12368,7 +12368,7 @@
     "toasts": {
       "signInToSave": "请登录后保存此牌阵。",
       "nameRequired": "保存前请为牌阵命名。",
-      "positionRequired": "请至少添加一个带名称的位置。",
+      "positionRequired": "请至少添加一个位置，并填写名称和含义。",
       "saveFailed": "无法保存你的牌阵，请检查网络连接后重试。",
       "saved": "牌阵已保存，可在「你保存的牌阵」中找到。",
       "deleteFailed": "无法删除该牌阵，请检查网络连接后重试。",
@@ -13085,7 +13085,7 @@
     "title": "扑克牌占卜",
     "verdict": {
       "dependsOnPerson": "取决于某个人，或取决于时间",
-      "heartsSpades": "{{hearts}}，{{spades}}",
+      "heartsSpades": "红心 {{hearts}} 张，黑桃 {{spades}} 张",
       "redCount": "{{total}} 张牌中有 {{reds}} 张为红色",
       "strengthenedYes": "红心9强化了“是”",
       "strengthenedNo": "黑桃A强化了“否”",

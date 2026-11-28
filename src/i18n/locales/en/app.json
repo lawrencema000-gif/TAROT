@@ -12159,7 +12159,7 @@
     "toasts": {
       "signInToSave": "Sign in to save this spread.",
       "nameRequired": "Give your spread a name before saving.",
-      "positionRequired": "Add at least one position with a name.",
+      "positionRequired": "Add at least one position with both a name and a meaning.",
       "saveFailed": "Couldn’t save your spread — check your connection and try again.",
       "saved": "Spread saved — it’s listed under Your saved spreads.",
       "deleteFailed": "Couldn’t delete that spread — check your connection and try again.",
@@ -12876,7 +12876,7 @@
     "title": "Cartomancy",
     "verdict": {
       "dependsOnPerson": "depends on a person or on time",
-      "heartsSpades": "{{hearts}}, {{spades}}",
+      "heartsSpades": "{{hearts}} Hearts, {{spades}} Spades",
       "redCount": "{{reds}} of {{total}} cards red",
       "strengthenedYes": "the Nine of Hearts strengthens the yes",
       "strengthenedNo": "the Ace of Spades strengthens the no",

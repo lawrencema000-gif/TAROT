@@ -16,6 +16,17 @@
 /version.json         /version.json         200
 /manifest.json        /manifest.json        200
 
+# Legacy blog links (WP-P3-09): the daily blog once linked /more/* paths that
+# were never pages. Keep these above the SPA fallback.
+/more/quick           /ai/quick                301!
+/more/soulmate        /soulmate-score          301!
+/more/feng-shui       /readings?tab=fengshui   301!
+/more/dream           /readings?tab=systems    301!
+/more/partner         /readings?tab=systems    301!
+/more/human-design    /readings?tab=systems    301!
+/more/bazi            /readings?tab=systems    301!
+/more/*               /readings                301!
+
 # SPA fallback — every other path renders the React app, from the bare
 # shell. dist/index.html is the prerendered landing (`/` only); serving it
 # here painted the sign-up hero over shared readings, reset links and every

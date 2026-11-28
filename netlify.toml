@@ -115,6 +115,56 @@
   to = "/manifest.json"
   status = 200
 
+# Legacy blog links (WP-P3-09): the daily blog once linked /more/* paths that
+# were never pages. Keep these above the SPA fallback.
+[[redirects]]
+  from = "/more/quick"
+  to = "/ai/quick"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/more/soulmate"
+  to = "/soulmate-score"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/more/feng-shui"
+  to = "/readings?tab=fengshui"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/more/dream"
+  to = "/readings?tab=systems"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/more/partner"
+  to = "/readings?tab=systems"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/more/human-design"
+  to = "/readings?tab=systems"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/more/bazi"
+  to = "/readings?tab=systems"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/more/*"
+  to = "/readings"
+  status = 301
+  force = true
+
 # SPA fallback — every path without a file of its own serves the bare app
 # shell (dist/app.html, written by scripts/prerender-meta.mjs). index.html is
 # the prerendered landing for `/` only; as the fallback it painted the

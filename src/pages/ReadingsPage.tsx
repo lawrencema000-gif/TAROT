@@ -44,16 +44,19 @@ const SYSTEM_IDS: ReadonlySet<string> = new Set<SystemId>(['iching', 'human-desi
 /**
  * Tabs and systems another screen may open directly via
  * `navigate('/readings', { state: { tab } })` — Home's ritual card asks for
- * the horoscope. Premium systems are not here: landing on one would skip the
- * paywall the grid shows.
+ * the horoscope — or by `?tab=` in a link from outside the app (a blog post
+ * links `/readings?tab=systems` and `/readings?tab=fengshui`). Premium systems
+ * are not here: landing on one would skip the paywall the grid shows.
  */
 const LINKABLE: ReadonlySet<string> = new Set<ReadingTab | SystemId>([
-  'tarot', 'horoscope', 'compatibility', 'library', 'cartomancy',
+  'tarot', 'horoscope', 'compatibility', 'library', 'cartomancy', 'systems',
   'iching', 'mood', 'fengshui', 'runes', 'dice',
 ]);
 
-function initialSelection(state: unknown): { tab: ReadingTab; system: SystemId | null } {
-  const wanted = (state as { tab?: unknown } | null)?.tab;
+/** Router state wins; otherwise the `?tab=` of the URL. */
+function initialSelection(state: unknown, search = ''): { tab: ReadingTab; system: SystemId | null } {
+  const fromState = (state as { tab?: unknown } | null)?.tab;
+  const wanted = fromState !== undefined ? fromState : new URLSearchParams(search).get('tab');
   if (typeof wanted !== 'string' || !LINKABLE.has(wanted)) return { tab: 'tarot', system: null };
   if (SYSTEM_IDS.has(wanted)) return { tab: 'systems', system: wanted as SystemId };
   return { tab: wanted as ReadingTab, system: null };
@@ -83,7 +86,7 @@ export function ReadingsPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const isPremium = !!profile?.isPremium;
-  const [initial] = useState(() => initialSelection(location.state));
+  const [initial] = useState(() => initialSelection(location.state, location.search));
   const [activeTab, setActiveTab] = useState<ReadingTab>(initial.tab);
   const [activeSystem, setActiveSystem] = useState<SystemId | null>(initial.system);
   const [showPaywall, setShowPaywall] = useState(false);
@@ -98,7 +101,8 @@ export function ReadingsPage() {
   );
   useEffect(() => {
     const state = location.state as { customSpread?: CustomSpreadInput; tab?: unknown } | null;
-    if (state?.customSpread || state?.tab !== undefined) {
+    // `navigate('.')` also drops the `?tab=` a link carried.
+    if (state?.customSpread || state?.tab !== undefined || new URLSearchParams(location.search).has('tab')) {
       navigate('.', { replace: true, state: null });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

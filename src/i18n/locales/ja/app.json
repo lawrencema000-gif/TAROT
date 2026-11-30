@@ -11492,8 +11492,8 @@
   "synastry": {
     "zoneFromPlace": "相手の出生時刻は{{zone}}で読み取ります。",
     "noPlaceNote": "出生地がない場合、相手の出生時刻はあなたのタイムゾーン（{{zone}}）で読み取ります。",
-    "placeZoneFailed": "この場所のタイムゾーンを特定できませんでした。もう一度選ぶか、消去してあなたのタイムゾーンを使ってください。",
-    "clearPlace": "出生地を消去",
+    "placeZoneFailed": "この場所のタイムゾーンを特定できませんでした。もう一度選ぶか、クリアしてあなたのタイムゾーンを使ってください。",
+    "clearPlace": "出生地をクリア",
     "zoneAssumedHint": "相手の出生時刻はあなたのタイムゾーン（{{zone}}）で読み取りました。出生地を加えると、生まれた場所の時刻で読み取ります。"
   },
   "askOracle": {
@@ -12368,7 +12368,7 @@
     "toasts": {
       "signInToSave": "このスプレッドを保存するにはログインしてください。",
       "nameRequired": "保存する前に、スプレッドに名前をつけてください。",
-      "positionRequired": "名前のある位置を、少なくともひとつ追加してください。",
+      "positionRequired": "名前と意味の両方を持つ位置を、少なくともひとつ追加してください。",
       "saveFailed": "スプレッドを保存できませんでした。接続を確認して、もう一度お試しください。",
       "saved": "スプレッドを保存しました。「保存したスプレッド」に表示されます。",
       "deleteFailed": "そのスプレッドを削除できませんでした。接続を確認して、もう一度お試しください。",
@@ -13085,7 +13085,7 @@
     "title": "トランプ占い",
     "verdict": {
       "dependsOnPerson": "人か時期しだい",
-      "heartsSpades": "{{hearts}}、{{spades}}",
+      "heartsSpades": "ハート{{hearts}}枚、スペード{{spades}}枚",
       "redCount": "{{total}}枚中{{reds}}枚が赤",
       "strengthenedYes": "ハートの9がイエスを強めている",
       "strengthenedNo": "スペードのエースがノーを強めている",

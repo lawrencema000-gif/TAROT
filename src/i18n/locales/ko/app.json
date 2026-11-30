@@ -11372,7 +11372,7 @@
     "aspectsTight": "좁은 오브 ({{n}})",
     "noTightAspects": "좁은 오브 안에 드는 각도가 없어요. 전체로 바꾸면 모든 연결을 볼 수 있어요.",
     "houseSystem": {
-      "equal": "하우스: 이퀄 하우스(어센던트 기준)"
+      "equal": "하우스: 이퀄 하우스(상승궁 기준)"
     },
     "noAspectLines": "이 차트에는 각도 선이 없어요.",
     "aspectGridAria": "각도 표",
@@ -11494,7 +11494,7 @@
     "noPlaceNote": "출생지가 없으면 상대의 출생 시간을 당신의 시간대({{zone}}) 기준으로 읽어요.",
     "placeZoneFailed": "이 장소의 시간대를 찾지 못했어요. 다시 고르거나, 지우고 당신의 시간대를 사용해 주세요.",
     "clearPlace": "출생지 지우기",
-    "zoneAssumedHint": "상대의 출생 시간을 당신의 시간대({{zone}}) 기준으로 읽었어요. 출생지를 더하면 태어난 곳의 시간으로 읽어요."
+    "zoneAssumedHint": "상대의 출생 시간을 당신의 시간대({{zone}}) 기준으로 읽었어요. 출생지를 추가하면 태어난 곳의 시간으로 읽어요."
   },
   "askOracle": {
     "cardLabel": "뽑힌 카드",
@@ -12368,7 +12368,7 @@
     "toasts": {
       "signInToSave": "이 스프레드를 저장하려면 로그인하세요.",
       "nameRequired": "저장하기 전에 스프레드에 이름을 붙여 주세요.",
-      "positionRequired": "이름이 있는 자리를 최소 하나 추가하세요.",
+      "positionRequired": "이름과 의미가 모두 있는 자리를 최소 하나 추가하세요.",
       "saveFailed": "스프레드를 저장하지 못했어요 — 연결을 확인하고 다시 시도해 주세요.",
       "saved": "스프레드를 저장했어요 — 저장한 스프레드 아래에 있어요.",
       "deleteFailed": "스프레드를 삭제하지 못했어요 — 연결을 확인하고 다시 시도해 주세요.",
@@ -13085,7 +13085,7 @@
     "title": "트럼프 카드 점",
     "verdict": {
       "dependsOnPerson": "사람이나 시기에 달려 있어요",
-      "heartsSpades": "{{hearts}}, {{spades}}",
+      "heartsSpades": "하트 {{hearts}}장, 스페이드 {{spades}}장",
       "redCount": "{{total}}장 중 {{reds}}장이 빨강",
       "strengthenedYes": "하트 9가 예를 강하게 해요",
       "strengthenedNo": "스페이드 에이스가 아니요를 강하게 해요",

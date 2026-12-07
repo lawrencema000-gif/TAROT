@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /*
  * Blog posts link `/readings?tab=systems` and `/readings?tab=fengshui`
@@ -8,6 +10,22 @@ import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
  * query names, then clears it; premium systems stay out of reach of a link,
  * so a link never skips the paywall the grid shows.
  */
+
+/*
+ * The systems a link must not open are the `premium: true` rows of
+ * ReadingsPage's `allSystems`, read as text (as blogLinks.test.ts reads
+ * LINKABLE). A change of price there updates this list by itself: under
+ * answers.md D15 A, Dreams opens with Moonstones (WP-P1-10 drops its
+ * `premium: true` and makes it linkable), and Human Design and Partner follow
+ * at step A4.
+ */
+const PAGE = readFileSync(join(__dirname, '..', 'ReadingsPage.tsx'), 'utf8');
+const SYSTEM_IDS = [...(PAGE.match(/const SYSTEM_IDS\b[^=]*=\s*new Set<[^>]*>\(\[([^\]]*)\]\)/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+const SYSTEM_ROWS = [...(PAGE.match(/const allSystems: SystemDef\[\] = \[([\s\S]*?)\n\s*\];/)?.[1] ?? '').matchAll(/\{ id: '([^']+)'[^}]*\}/g)].map((m) => ({
+  id: m[1],
+  premium: /\bpremium: true\b/.test(m[0]),
+}));
+const PREMIUM_SYSTEMS = SYSTEM_ROWS.filter((s) => s.premium).map((s) => s.id);
 
 const paywall = vi.hoisted(() => ({ opened: 0 }));
 
@@ -83,7 +101,13 @@ describe('Readings opens the tab a ?tab= link names', () => {
     expect(screen.getByLabelText('search').textContent).toBe('');
   });
 
-  it.each(['dream', 'partner', 'human-design', 'bazi'])('a premium system (?tab=%s) cannot be opened by a link', async (tab) => {
+  it('reads every system row of ReadingsPage, and some are Premium-only', () => {
+    expect(SYSTEM_IDS.length).toBeGreaterThan(5);
+    expect(SYSTEM_ROWS.map((s) => s.id).sort()).toEqual([...SYSTEM_IDS].sort());
+    expect(PREMIUM_SYSTEMS.length).toBeGreaterThan(0);
+  });
+
+  it.each(PREMIUM_SYSTEMS)('a premium system (?tab=%s) cannot be opened by a link', async (tab) => {
     mountAt(`/readings?tab=${tab}`);
     expect(selectedTab()).toBe('Tarot');
     expect(screen.getByText('tarot section')).toBeTruthy();

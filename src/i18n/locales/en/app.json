@@ -5353,6 +5353,26 @@
         "published": "Published",
         "keptHidden": "Kept hidden",
         "alreadyDecided": "That one was already decided."
+      },
+      "memberReports": {
+        "title": "Member reports",
+        "intro": "Posts and comments members reported. Self-harm reports come first.",
+        "empty": "No open reports.",
+        "reports_one": "{{count}} report",
+        "reports": "{{count}} reports",
+        "reports_other": "{{count}} reports",
+        "hidden": "Hidden",
+        "selfHarm": "Self-harm",
+        "dismiss": "Dismiss",
+        "restore": "Restore",
+        "remove": "Remove",
+        "removeConfirm": "Remove this for everyone?",
+        "removeBody": "It is hidden from everyone and the reports are closed.",
+        "dismissed": "Reports dismissed",
+        "restored": "Restored",
+        "removed": "Removed",
+        "loadFailed": "Couldn’t load member reports — tap Refresh to try again.",
+        "resolveFailed": "Couldn’t update the reports — try again."
       }
     },
     "blog": {
@@ -5729,6 +5749,8 @@
       "backToSettings": "Back to settings",
       "notificationsEnabled": "Notifications enabled",
       "notificationsDisabled": "Notifications disabled",
+      "newsletterOn": "Welcome email on",
+      "newsletterOff": "Welcome email off",
       "themeChanged": "Theme changed to {{name}}",
       "updateFailed": "Couldn’t change that setting — check your connection and try again."
     },
@@ -5753,6 +5775,8 @@
     "saveChanges": "Save changes",
     "dailyReminders": "Daily reminders",
     "getNotified": "Get notified for your daily ritual",
+    "newsletter": "Welcome email",
+    "newsletterMeta": "One email with tips for getting started",
     "noTransits": "No transits found for this period",
     "chartUnavailable": "No chart data yet — add your birth details to compute one.",
     "birthCity": "Birth city",
@@ -12159,7 +12183,7 @@
     "toasts": {
       "signInToSave": "Sign in to save this spread.",
       "nameRequired": "Give your spread a name before saving.",
-      "positionRequired": "Add at least one position with a name.",
+      "positionRequired": "Add at least one position with both a name and a meaning.",
       "saveFailed": "Couldn’t save your spread — check your connection and try again.",
       "saved": "Spread saved — it’s listed under Your saved spreads.",
       "deleteFailed": "Couldn’t delete that spread — check your connection and try again.",
@@ -12876,7 +12900,7 @@
     "title": "Cartomancy",
     "verdict": {
       "dependsOnPerson": "depends on a person or on time",
-      "heartsSpades": "{{hearts}}, {{spades}}",
+      "heartsSpades": "{{hearts}} Hearts, {{spades}} Spades",
       "redCount": "{{reds}} of {{total}} cards red",
       "strengthenedYes": "the Nine of Hearts strengthens the yes",
       "strengthenedNo": "the Ace of Spades strengthens the no",

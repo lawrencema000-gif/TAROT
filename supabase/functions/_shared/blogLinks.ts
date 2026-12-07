@@ -11,7 +11,7 @@
  * feature gets that tab.
  *
  * Pure (no imports): the generator (Deno) and the vitest goldens share it. The
- * migration 20261129050000_blog_links_to_real_pages.sql and the /more/* 301s in
+ * migration 20261207175858_blog_links_to_real_pages.sql and the /more/* 301s in
  * public/_redirects and netlify.toml hold the same map. Unknown same-site links
  * are left to daily-seo-blog-generator/internal-links.ts (they become /readings).
  */

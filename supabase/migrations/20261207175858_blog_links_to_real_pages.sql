@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS public.blog_posts_more_links_backup (
 ALTER TABLE public.blog_posts_more_links_backup ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.blog_posts_more_links_backup FROM PUBLIC, anon, authenticated;
 COMMENT ON TABLE public.blog_posts_more_links_backup IS
-  'blog_posts.content before 20261129050000 blog_links_to_real_pages (WP-P3-09). Service role only; drop once the rewrite is confirmed.';
+  'blog_posts.content before 20261207175858 blog_links_to_real_pages (WP-P3-09). Service role only; drop once the rewrite is confirmed.';
 
 INSERT INTO public.blog_posts_more_links_backup (id, content, updated_at)
 SELECT id, content, updated_at FROM public.blog_posts

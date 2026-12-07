@@ -143,10 +143,11 @@ describe('fixLegacyLinks', () => {
 });
 
 describe('the migration', () => {
-  it('exists and sorts after every other migration', () => {
+  // Not "sorts last": later packages add later migrations. The run guide's
+  // migration rule and `db push --dry-run` keep the order against main.
+  it('exists and sorts after 20261122000000, whose links it repairs', () => {
     expect(MIGRATION_NAME).toBeTruthy();
-    const all = readdirSync(join(ROOT, 'supabase', 'migrations')).filter((f) => f.endsWith('.sql')).sort();
-    expect(all[all.length - 1]).toBe(MIGRATION_NAME);
+    expect((MIGRATION_NAME ?? '') > '20261122000000_seo_blog_topics_refill_minor_arcana_cartomancy.sql').toBe(true);
   });
   it('maps exactly LEGACY_FEATURE_PATHS', () => {
     const pairs = Object.fromEntries([...MIGRATION.matchAll(/\(\d+, '(\/more\/[a-z-]+)',\s*'([^']+)'\)/g)].map((m) => [m[1], m[2]]));

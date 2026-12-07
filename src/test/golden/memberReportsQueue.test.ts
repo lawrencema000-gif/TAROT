@@ -121,8 +121,9 @@ describe('community_update_report_count counts comment reports too (D51: five, f
   const def = newestDefinition('community_update_report_count');
   const src = body(def.stmt);
 
-  it('is the WP-P0-20 migration’s version', () => {
-    expect(def.file).toMatch(/_community_member_reports_queue\.sql$/);
+  // WP-P0-20-FF1 (20261207160000) replaced it; communityReportsOneTarget.test.ts checks that version.
+  it('is the WP-P0-20 migration’s version or a later one', () => {
+    expect(def.file >= '20261128233000_community_member_reports_queue.sql').toBe(true);
   });
 
   it('keeps the post branch: reported_count + 1, hidden from the fifth', () => {
@@ -131,7 +132,8 @@ describe('community_update_report_count counts comment reports too (D51: five, f
   });
 
   it('hides a comment once five different members have a pending report on it', () => {
-    expect(src).toMatch(/ELSIF\s+NEW\.comment_id\s+IS\s+NOT\s+NULL\s+THEN\s+UPDATE\s+public\.community_comments\s+SET\s+is_hidden\s*=\s*true/i);
+    // An IF since WP-P0-20-FF1 tests the comment first (communityReportsOneTarget.test.ts pins the order).
+    expect(src).toMatch(/(?:ELS)?IF\s+NEW\.comment_id\s+IS\s+NOT\s+NULL\s+THEN\s+UPDATE\s+public\.community_comments\s+SET\s+is_hidden\s*=\s*true/i);
     expect(src).toMatch(/count\s*\(\s*DISTINCT\s+\w*\.?reporter_id\s*\)/i);
     expect(src).toMatch(/status\s*=\s*'pending'/i);
     expect(src).toMatch(/\)\s*>=\s*v_hide_at/i);

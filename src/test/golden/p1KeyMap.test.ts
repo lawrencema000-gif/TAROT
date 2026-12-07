@@ -90,6 +90,10 @@ describe('P1 key map (WP-P1-00)', () => {
 
   it('en carries the changed spread-builder copy', () => {
     expect(flatByLocale.en['spreadBuilder.positionNamePlaceholder']).toBe('Position name');
-    expect(flatByLocale.en['spreadBuilder.toasts.positionRequired']).toBe('Add at least one position with a name.');
+    // Interim (release prep 2026-11-29): main's builder still drops a named row
+    // that has no meaning, so row 2 keeps its earlier wording in all four
+    // locales. WP-P1-05 ships the new builder and sets row 2's values again
+    // ('Add at least one position with a name.'), and flips this line back.
+    expect(flatByLocale.en['spreadBuilder.toasts.positionRequired']).toBe('Add at least one position with both a name and a meaning.');
   });
 });

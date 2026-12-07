@@ -147,6 +147,7 @@
     "decan": "Decan",
     "hebrewLetter": "Hebrew letter",
     "numerology": "Numerology",
+    "courtRank": "Court rank",
     "reinforcingCards": "Reinforcing cards",
     "reinforcingIntro": "When {{name}} appears alongside these cards, the reading’s energy intensifies — {{reason}}",
     "opposingCards": "Opposing cards",
@@ -155,15 +156,15 @@
     "correspondences": "Astrology and numerology",
     "combinations": "Card combinations",
     "faqItems": {
-      "astrologyQ": "What is the astrological correspondence of the {{name}}?",
+      "astrologyQ": "What is the astrological correspondence of {{name}}?",
       "combinationsA": "Reinforcing: {{reinforcing}}. Opposing: {{opposing}}.",
-      "combinationsQ": "What cards reinforce or oppose the {{name}}?",
-      "meaningQ": "What does the {{name}} tarot card mean?",
+      "combinationsQ": "What cards reinforce or oppose {{name}}?",
+      "meaningQ": "What does {{name}} mean in tarot?",
       "pair": "{{label}}: {{value}}",
       "pairSeparator": " · ",
-      "reversedQ": "What does the {{name}} mean reversed?",
+      "reversedQ": "What does {{name}} mean reversed?",
       "yesNoA": "{{answer}}. {{reason}}",
-      "yesNoQ": "Is the {{name}} a yes or no card?"
+      "yesNoQ": "Is {{name}} a yes or no card?"
     },
     "listSeparator": ", "
   },
@@ -618,7 +619,7 @@
         "Final outcome"
       ]
     },
-    "shareText": "My {{spread}} tarot reading on Arcana",
+    "shareText": "My tarot reading on Arcana: {{spread}}",
     "spreadCount_one": "{{count}} spread",
     "spreadCount_other": "{{count}} spreads",
     "cardCount_one": "{{count}} card",
@@ -6335,6 +6336,9 @@
     },
     "profile": {
       "title": "Profile"
+    },
+    "compatInvite": {
+      "title": "Compatibility reading invite"
     }
   },
   "dailyInsights": {
@@ -10308,6 +10312,7 @@
     "kuaUnfavorable": "Unfavourable directions — avoid",
     "annualHeading": "Annual flying stars · {{year}}",
     "annualIntro": "Each year, 9 stars rotate through the 9 palaces of your home. The star in each direction this year tells you what to activate and what to avoid. Orient from your front door looking inward.",
+    "annualUntil": "In effect until {{date}}, when the next solar year begins (立春)",
     "roomsHeading": "Room-specific guidance",
     "rules": "Rules",
     "avoid": "Avoid",
@@ -10326,7 +10331,8 @@
       "S": "South",
       "SE": "Southeast",
       "SW": "Southwest",
-      "W": "West"
+      "W": "West",
+      "Center": "Centre"
     },
     "elements": {
       "Earth": "Earth",
@@ -11884,7 +11890,7 @@
     "related": "Related spreads",
     "signUpToRead": "Sign up to read this spread",
     "whenToUse": "When to use",
-    "metaTitle": "{{name}} Tarot Spread — Position Meanings",
+    "metaTitle": "{{name}} — Tarot Spread Position Meanings",
     "metaDescription": "{{description}} {{n}}-card layout with position-by-position interpretation."
   },
   "chartSuite": {
@@ -12157,7 +12163,7 @@
     "toasts": {
       "signInToSave": "Sign in to save this spread.",
       "nameRequired": "Give your spread a name before saving.",
-      "positionRequired": "Add at least one position with a name.",
+      "positionRequired": "Add at least one position with both a name and a meaning.",
       "saveFailed": "Couldn’t save your spread — check your connection and try again.",
       "saved": "Spread saved — it’s listed under Your saved spreads.",
       "deleteFailed": "Couldn’t delete that spread — check your connection and try again.",
@@ -12810,6 +12816,7 @@
       "summaryLead": "{{name}}: {{sentence}}",
       "suitMajority": "{{n}} of {{total}} are {{suit}}",
       "colorMajority": "{{n}} of {{total}} are {{color}}",
+      "suitMinority": "The fewest are {{suit}}: what is being neglected.",
       "colorNames": {
         "red": "red",
         "black": "black"
@@ -12875,6 +12882,14 @@
       "dependsOnPerson": "depends on a person or on time",
       "heartsSpades": "{{hearts}} Hearts, {{spades}} Spades",
       "redCount": "{{reds}} of {{total}} cards red",
+      "strengthenedYes": "the Nine of Hearts strengthens the yes",
+      "strengthenedNo": "the Ace of Spades strengthens the no",
+      "suitReason": "{{suit}}: {{reason}}",
+      "line": "{{label}} ({{detail}})",
+      "hearts_one": "{{count}} Heart",
+      "hearts_other": "{{count}} Hearts",
+      "spades_one": "{{count}} Spade",
+      "spades_other": "{{count}} Spades",
       "wishOnTable": "The Nine of Hearts is on the table"
     }
   },
@@ -12926,6 +12941,7 @@
       "tarotConnection": "Tarot connection",
       "metaphysicalProperties": "Metaphysical properties",
       "lifePath": "How the life path is calculated",
+      "lifePathExamples": "Worked examples",
       "personality": "Personality",
       "origin": "Origin",
       "usedInContext": "Used in context",
@@ -13012,6 +13028,12 @@
       "numberLabel": "Number {{number}}",
       "lifePathEyebrow": "Life path number",
       "lifePathMasterEyebrow": "Life path number (master)",
+      "working": {
+        "method": "Arcana works out your life path in three parts. Reduce the month, the day and the year of your birth separately: reducing means adding a number’s digits until one digit is left, and for the year you start by adding its four digits. A part that comes to 11 or 22 is kept as it is. Then add the three parts and reduce the total the same way, keeping 11, 22 or 33. Some numerologists add every digit of the date at once instead; that usually gives the same number, but it can differ when a master number is involved.",
+        "example": "{{date}}: month {{month}} · day {{day}} · year {{year}} · total {{total}}",
+        "kept": "{{n}} (kept)",
+        "exampleWithEveryDigit": "{{example}} (adding every digit at once gives {{chain}})"
+      },
       "notFound": "Number not found",
       "backToHub": "All numbers",
       "seo": {

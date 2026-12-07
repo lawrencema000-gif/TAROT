@@ -6,9 +6,9 @@
  * (<a href="/more/quick">quick AI reading</a>), a link whose text is the bare
  * path (at <a href="/more/quick">/more/quick</a>), "[/more/x]" and
  * "at /more/x" in the prose. Each sentence around a bare path already names
- * the feature, so a bare path is removed; a descriptive link gets its page,
- * and a plain /readings link whose text names a More systems or Feng Shui
- * feature gets that tab.
+ * the feature, so a bare path is removed with the "at", "via" or "from" that
+ * leads into it; a descriptive link gets its page, and a plain /readings link
+ * whose text names a More systems or Feng Shui feature gets that tab.
  *
  * Pure (no imports): the generator (Deno) and the vitest goldens share it. The
  * migration 20261207175858_blog_links_to_real_pages.sql and the /more/* 301s in
@@ -42,15 +42,21 @@ export const BLOG_TAB_LINKS: ReadonlyArray<readonly [string, string]> = [
 
 /** A legacy path as a reader could see it printed in a post. */
 const BARE_PATH = "/more/[a-z-]+";
+/**
+ * The word that leads into a bare path, removed with it: "tool at /more/x",
+ * "via /more/x", "a fast nudge from /more/x" (left behind, "from" would end
+ * the sentence: "a fast nudge from."). The migration's two patterns use the
+ * same three words.
+ */
+const LEAD_IN = "(?:\\s+(?:at|via|from))?";
 
 /**
  * 1. A link whose text is a bare legacy path, whatever its href (the
- *    2026-11-22 repair moved the hrefs but kept the text), with the " at" /
- *    " via" before it.
+ *    2026-11-22 repair moved the hrefs but kept the text), with its lead-in.
  */
-const PATH_AS_LINK_TEXT = new RegExp(`(?:\\s+(?:at|via))?\\s*<a href="[^"]*">\\s*${BARE_PATH}\\s*</a>`, "g");
-/** 2. A bare legacy path in the prose: " [/more/x]", " at /more/x", " via /more/x", " /more/x". */
-const PATH_IN_PROSE = new RegExp(`(?:\\s+(?:at|via))?\\s+\\[?${BARE_PATH}\\]?(?=[\\s.,;:!?)\\u2014\\u2013<]|$)`, "g");
+const PATH_AS_LINK_TEXT = new RegExp(`${LEAD_IN}\\s*<a href="[^"]*">\\s*${BARE_PATH}\\s*</a>`, "g");
+/** 2. A bare legacy path in the prose: " [/more/x]", " at /more/x", " via /more/x", " from /more/x", " /more/x". */
+const PATH_IN_PROSE = new RegExp(`${LEAD_IN}\\s+\\[?${BARE_PATH}\\]?(?=[\\s.,;:!?)\\u2014\\u2013<]|$)`, "g");
 /** 3. A legacy href (with an optional query or hash). */
 const LEGACY_HREF = /href="(\/more\/[a-z-]+)([?#][^"]*)?"/g;
 

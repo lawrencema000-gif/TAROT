@@ -10,8 +10,9 @@
 -- 20261122000000 repointed the hrefs (quick and soulmate to their pages, the
 -- rest to /readings) but left every path printed as text. This migration:
 --   1. removes a link whose text is a bare /more/ path (whatever its href),
---      with the " at" / " via" before it; the sentence already names the
---      feature ("Arcana's Feng Shui tool at /more/feng-shui");
+--      with the " at", " via" or " from" before it; the sentence already
+--      names the feature ("Arcana's Feng Shui tool at /more/feng-shui",
+--      "get a fast nudge from /more/quick." becomes "get a fast nudge.");
 --   2. removes a bare /more/ path in the prose the same way;
 --   3. moves any /more/ href still left to its page (the map below), any
 --      other /more/ href to /readings;
@@ -52,8 +53,8 @@ BEGIN
   UPDATE public.blog_posts
      SET content = regexp_replace(
            regexp_replace(content,
-             '(\s+(at|via))?\s*<a href="[^"]*">\s*/more/[a-z-]+\s*</a>', '', 'g'),
-           '(\s+(at|via))?\s+\[?/more/[a-z-]+\]?(?=[\s.,;:!?)' || chr(8212) || chr(8211) || '<]|$)', '', 'g'),
+             '(\s+(at|via|from))?\s*<a href="[^"]*">\s*/more/[a-z-]+\s*</a>', '', 'g'),
+           '(\s+(at|via|from))?\s+\[?/more/[a-z-]+\]?(?=[\s.,;:!?)' || chr(8212) || chr(8211) || '<]|$)', '', 'g'),
          updated_at = now()
    WHERE content LIKE '%/more/%';
 

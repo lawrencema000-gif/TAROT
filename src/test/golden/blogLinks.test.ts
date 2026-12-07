@@ -104,6 +104,15 @@ const GOLDENS: Array<[string, string, { rewritten: number; removed: number }]> =
   ['synthesize themes over time at /more/dream.', 'synthesize themes over time.', { rewritten: 0, removed: 1 }],
   ['on Arcana at /more/dream—and let', 'on Arcana—and let', { rewritten: 0, removed: 1 }],
   ['Arcana’s Feng Shui tool at /more/feng-shui</p>', 'Arcana’s Feng Shui tool</p>', { rewritten: 0, removed: 1 }],
+  // "from" goes with the path too: /blog/personal-kua-number-feng-shui-directions
+  // would otherwise read "or get a fast nudge from. For broader self-mapping".
+  [
+    'Explore Arcana’s Feng Shui tool at <a href="/readings">/more/feng-shui</a>, or get a fast nudge from <a href="/ai/quick">/more/quick</a>. For broader self-mapping',
+    'Explore Arcana’s Feng Shui tool, or get a fast nudge. For broader self-mapping',
+    { rewritten: 0, removed: 2 },
+  ],
+  // The same sentence with the path bare in the prose.
+  ['or get a fast nudge from [/more/quick]. For broader self-mapping', 'or get a fast nudge. For broader self-mapping', { rewritten: 0, removed: 1 }],
   // 3b: links 20261122000000 sent to plain /readings; the text names the feature.
   ['try <a href="/readings">partner compatibility</a> next', 'try <a href="/readings?tab=systems">partner compatibility</a> next', { rewritten: 1, removed: 0 }],
   ['<a href="/readings">Feng Shui tool</a>', '<a href="/readings?tab=fengshui">Feng Shui tool</a>', { rewritten: 1, removed: 0 }],
@@ -122,6 +131,8 @@ const UNTOUCHED = [
   '<a href="/readings">tarot readings</a>',
   '<a href="/readings?tab=systems">dream interpreter</a>',
   '<a href="/ai/quick">quick dream reading</a>',
+  // "from" goes only with a bare path, never with a descriptive link.
+  'or get a fast nudge from <a href="/ai/quick">a quick AI reading</a>.',
 ];
 
 describe('fixLegacyLinks', () => {
@@ -164,7 +175,7 @@ describe('the migration', () => {
 
   /** The migration's two patterns, run as JS regexes (PostgreSQL ARE reads these the same way). */
   const sqlPatterns = () => {
-    const ms = [...MIGRATION.matchAll(/'(\(\\s\+\(at\|via\)\)\?[^\n]*?)', '', 'g'\)/g)].map((m) =>
+    const ms = [...MIGRATION.matchAll(/'(\(\\s\+\(at\|via\|from\)\)\?[^\n]*?)', '', 'g'\)/g)].map((m) =>
       m[1].replace(`' || chr(8212) || chr(8211) || '`, '—–'),
     );
     return ms.map((p) => new RegExp(p, 'g'));

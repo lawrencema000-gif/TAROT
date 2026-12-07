@@ -123,7 +123,11 @@ describe('P3 key map (WP-P3-00)', () => {
     it(`cartomancy hearts/spades counts are plural-aware in ${loc}`, () => {
       const hs = APP[loc]['cartomancy.verdict.heartsSpades'];
       expect(placeholders(hs)).toEqual(['hearts', 'spades']);
-      expect(hs).not.toMatch(SUIT_WORDS[loc]);
+      // Interim (release prep 2026-11-29): main's Wish line still passes bare
+      // numbers, so row 23 keeps its suit words in all four locales. WP-P3-06
+      // passes the plural phrases, lands row 23's values ("{{hearts}}, {{spades}}")
+      // in its own PR, and flips this line back to `not.toMatch`.
+      expect(hs).toMatch(SUIT_WORDS[loc]);
       for (const k of ['hearts_one', 'hearts_other', 'spades_one', 'spades_other']) {
         expect(APP[loc][`cartomancy.verdict.${k}`]).toContain('{{count}}');
       }

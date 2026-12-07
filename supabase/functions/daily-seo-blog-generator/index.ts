@@ -75,7 +75,7 @@ interface GeneratedArticle extends Omit<GeneratedArticleRaw, "content_markdown">
   contentHtml: string;
   /** provider/model that wrote the article, e.g. "anthropic/claude-opus-5-5" */
   servedBy: string;
-  /** What the link pass changed: legacy /more/* hrefs moved, bare /more/* paths removed, unknown links repointed. */
+  /** What the link pass changed: legacy hrefs moved to their pages, bare legacy paths removed, unknown links repointed. */
   linkFix: { rewritten: number; removed: number; repointed: number };
 }
 
@@ -367,7 +367,7 @@ All four header lines (TITLE / SLUG / EXCERPT / TAGS) MUST appear before ---CONT
   }
 
   // Convert markdown body to HTML, then wrap in the blog-post article shell.
-  // A legacy /more/* link gets its page and a bare /more/* path in the prose
+  // A legacy link gets its page and a bare legacy path printed in the prose
   // goes (_shared/blogLinks.ts); any other internal link to a page the app
   // does not have becomes /readings.
   const legacy = fixLegacyLinks(await marked.parse(parsed.content_markdown, { gfm: true, breaks: false }));

@@ -61,8 +61,9 @@ describe('the pages a post may link to are real', () => {
 
 describe('the generator', () => {
   const code = GENERATOR.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-  it('names no /more/ path outside its comments and asks for plain text, not JSON', () => {
-    expect(code).not.toContain('/more/');
+  it('names no /more/ path, not even in a comment, and asks for plain text, not JSON', () => {
+    // The whole file, as production check 1 reads the deployed index.ts.
+    expect(GENERATOR).not.toContain('/more/');
     expect(GENERATOR).not.toContain('JSON object only');
   });
   it('lists APP_LINKS and BLOG_TAB_LINKS in the prompt and passes every article through both link fixes, legacy first', () => {
